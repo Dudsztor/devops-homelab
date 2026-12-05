@@ -23,3 +23,24 @@ steps:
     inputs:
       testResultsFiles: test-results.xml
       testRunTitle: pytest
+
+  - script: |
+      docker build -t devops-homelab:$(Build.BuildId) .
+      docker run -d --name smoke-test -p 18000:8000 devops-homelab:$(Build.BuildId)
+      for i in $(seq 1 15); do
+        if curl -fs http://localhost:18000/health; then
+          echo "Health check passed"
+          exit 0
+        fi
+        sleep 2
+      done
+      echo "Health check failed"
+      docker logs smoke-test
+      exit 1
+    displayName: Build image and smoke test
+    condition: succeeded()
+
+  - script: |
+      docker rm -f smoke-test || true
+    displayName: Cleanup smoke test container
+    condition: always()
