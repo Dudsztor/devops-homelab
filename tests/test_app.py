@@ -27,3 +27,17 @@ def test_version_includes_name():
     data = client.get("/version").get_json()
     assert data["name"] == "devops-homelab"
 
+class FakeRedis:
+    def __init__(self):
+        self.n = 0
+
+    def incr(self, key):
+        self.n += 1
+        return self.n
+
+
+def test_visits_counts(monkeypatch):
+    monkeypatch.setattr("app.redis_client", FakeRedis())
+    client = app.test_client()
+    assert client.get("/visits").get_json()["visits"] == 1
+    assert client.get("/visits").get_json()["visits"] == 2
