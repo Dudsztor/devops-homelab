@@ -25,6 +25,7 @@ steps:
       testRunTitle: pytest
 
   - script: |
+      set -e
       docker build -t devops-homelab:$(Build.BuildId) .
       docker run -d --name smoke-test -p 18000:8000 devops-homelab:$(Build.BuildId)
       for i in $(seq 1 15); do
