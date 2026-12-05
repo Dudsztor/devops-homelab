@@ -1,0 +1,25 @@
+trigger:
+  - main
+
+pool:
+  name: Default
+
+steps:
+  - script: |
+      python3 -m venv .venv
+      . .venv/bin/activate
+      python -m pip install --upgrade pip
+      python -m pip install -r requirements.txt
+    displayName: Install dependencies
+
+  - script: |
+      . .venv/bin/activate
+      python -m pytest -v --junitxml=test-results.xml
+    displayName: Run tests
+
+  - task: PublishTestResults@2
+    displayName: Publish test results
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFiles: test-results.xml
+      testRunTitle: pytest
